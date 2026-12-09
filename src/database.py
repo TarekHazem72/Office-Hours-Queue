@@ -4,6 +4,13 @@ from pathlib import Path
 # Store the database in the project directory.
 DATABASE_PATH = Path(__file__).parent / "office_hours.db"
 
+# Time columns added after the first version of the schema.
+# initialize_database() adds them to an existing database in place.
+QUEUE_ENTRY_TIME_COLUMNS = (
+    ("called_at", "DATETIME"),
+    ("done_at", "DATETIME"),
+)
+
 
 def get_connection():
     """
@@ -17,6 +24,12 @@ def get_connection():
     conn.execute("PRAGMA foreign_keys = ON")
 
     return conn
+
+
+def has_column(conn, table, column):
+    """Return True when the table already has the given column."""
+    rows = conn.execute("PRAGMA table_info({0})".format(table)).fetchall()
+    return any(row["name"] == column for row in rows)
 
 
 def initialize_database():
@@ -50,12 +63,23 @@ def initialize_database():
             status TEXT NOT NULL DEFAULT 'Waiting'
                 CHECK (status IN ('Waiting', 'Called', 'Done', 'Left')),
             joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            called_at DATETIME,
+            done_at DATETIME,
 
             FOREIGN KEY (session_id)
                 REFERENCES sessions(id)
                 ON DELETE CASCADE
         )
     """)
+
+    # Upgrade a database created by an older version of this file.
+    for column, column_type in QUEUE_ENTRY_TIME_COLUMNS:
+        if not has_column(conn, "queue_entries", column):
+            cursor.execute(
+                "ALTER TABLE queue_entries ADD COLUMN {0} {1}".format(
+                    column, column_type
+                )
+            )
 
     # Prevent duplicate active entries for the same student
     # in the same session.
