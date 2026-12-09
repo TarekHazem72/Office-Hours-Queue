@@ -46,20 +46,35 @@ From the repository root:
 
     python -m unittest discover -s tests -v
 
-That runs 45 tests. The tests folder keeps its own copies of `student_queue.py`
-and `queue_display.py` and puts them ahead of `src` on the import path, so the
-suite runs before those modules are in `src`. They are test fixtures, not the
-application code.
+That runs 51 tests. `src` comes first on the import path, so the tests exercise
+the application modules. The tests folder keeps a copy of `queue_display.py`
+and puts it at the end of the path, as a fallback while that module is not in
+`src` yet. It is a test fixture, not the application code.
+
+## Behaviour scenarios
+
+The scenarios in `docs/week4/stories` are written as Gherkin feature files in
+`features/`, with step definitions in `features/steps/` that call the same
+application functions as the tests:
+
+    python -m behave features
+
+That runs 12 scenarios.
 
 ## CI
 
 `.github/workflows/ci.yml` runs on every push and pull request:
 
-1. installs `requirements.txt` if one exists, otherwise uses the standard library
+1. installs `requirements.txt` (behave and coverage) if it exists
 2. runs `python -m compileall -q src` to catch syntax errors
-3. runs `python -m unittest discover -s tests -v`
+3. runs the unit tests under coverage
+4. runs the behaviour scenarios under the same coverage run
+5. fails the build if total coverage of the application modules is under 80%
 
-The pipeline runs on Python 3.11.
+The pipeline runs on Python 3.11. Coverage is measured over every module in
+`src`, plus `tests/queue_display.py` while that module lives there instead of
+in `src`. Test files themselves are not counted, so the number reflects the
+application code only.
 
 ## Repository layout
 
@@ -72,5 +87,6 @@ The pipeline runs on Python 3.11.
     src/queue_display.py        queue order, position and waiting time (not in src yet)
     src/instructor_controls.py  call next, mark done, students served
     src/main.py                 the command line menu
+    features/                   Gherkin scenarios and step definitions
     tests/                      unit tests
 

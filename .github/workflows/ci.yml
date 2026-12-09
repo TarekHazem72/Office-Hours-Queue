@@ -35,7 +35,13 @@ jobs:
       - name: Run tests
         run: |
           if [ -d tests ]; then
-            python -m unittest discover -s tests -v
+            python -m coverage run --include="*/src/*.py,*/tests/queue_display.py" -m unittest discover -s tests -v
           else
             echo "No tests directory yet, skipping."
           fi
+
+      - name: Run behaviour scenarios
+        run: python -m coverage run -a --include="*/src/*.py,*/tests/queue_display.py" -m behave features
+
+      - name: Check coverage
+        run: python -m coverage report -m --fail-under=80

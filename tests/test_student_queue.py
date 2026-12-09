@@ -6,11 +6,11 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
-sys.path.insert(0, str(TESTS))
+sys.path.append(str(TESTS))
 
 import database
 from session_management import open_session
-from student_queue import join_queue, leave_queue
+from student_queue import join_queue, leave_queue, get_active_entry
 from queue_display import get_request_status
 
 
@@ -126,6 +126,20 @@ class StudentQueueTests(unittest.TestCase):
         success, message = leave_queue("Sara")
         self.assertFalse(success)
         self.assertIn("no open office-hours session", message)
+
+    def test_get_active_entry_returns_the_queued_student(self):
+        open_session("Dr Ahmed")
+        join_queue("Sara", "Recursion")
+
+        entry = get_active_entry("Sara")
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["student_name"], "Sara")
+        self.assertEqual(entry["status"], "Waiting")
+
+    def test_get_active_entry_returns_none_when_not_queued(self):
+        open_session("Dr Ahmed")
+        self.assertIsNone(get_active_entry("Nobody"))
+        self.assertIsNone(get_active_entry(""))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
-sys.path.insert(0, str(TESTS))
+sys.path.append(str(TESTS))
 
 import database
 from session_management import open_session, close_session

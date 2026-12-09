@@ -12,6 +12,11 @@ venv/
 env/
 ENV/
 
+# Coverage reports
+.coverage
+.coverage.*
+htmlcov/
+
 # SQLite database created when the app runs
 src/office_hours.db
 *.db
