@@ -15,7 +15,7 @@ sys.path.insert(0, str(SRC))
 if str(TESTS) not in sys.path:
     sys.path.append(str(TESTS))
 
-import database  # noqa: E402
+import database
 
 
 def before_scenario(context, scenario):

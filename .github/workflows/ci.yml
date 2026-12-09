@@ -29,6 +29,9 @@ jobs:
             echo "No requirements.txt, using the standard library only."
           fi
 
+      - name: Lint
+        run: ruff check .
+
       - name: Syntax check
         run: python -m compileall -q src
 

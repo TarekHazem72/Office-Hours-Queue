@@ -1,22 +1,22 @@
 
+from queue_display import (
+    get_estimated_wait,
+    get_queue,
+    get_request_status,
+)
+
 from database import initialize_database
+from instructor_controls import call_next, get_served_students, mark_done
 
 # Import functions written by the other team members.
 from session_management import (
-    open_session,
     close_session,
-    get_session_status,
-    get_previous_sessions,
     get_open_sessions,
+    get_previous_sessions,
+    get_session_status,
+    open_session,
 )
 from student_queue import join_queue, leave_queue
-from queue_display import (
-    get_queue,
-    get_position,
-    get_estimated_wait,
-    get_request_status,
-)
-from instructor_controls import call_next, mark_done, get_served_students
 
 
 def display_menu():
@@ -46,12 +46,12 @@ def open_session_menu():
         print("Instructor name cannot be empty.")
         return
 
-    success, message = open_session(instructor)
+    _, message = open_session(instructor)
     print(message)
 
 
 def close_session_menu():
-    success, message = close_session()
+    _, message = close_session()
     print(message)
 
 
@@ -127,7 +127,7 @@ def join_queue_menu():
         print("Both name and topic are required.")
         return
 
-    success, message = join_queue(student, topic)
+    _, message = join_queue(student, topic)
     print(message)
 
 
@@ -159,7 +159,7 @@ def view_queue_menu():
 
 
 def call_next_menu():
-    success, message = call_next()
+    _, message = call_next()
     print(message)
 
 
@@ -170,7 +170,7 @@ def mark_done_menu():
         print("Please enter a valid entry ID.")
         return
 
-    success, message = mark_done(int(entry_id))
+    _, message = mark_done(int(entry_id))
     print(message)
 
 
@@ -241,7 +241,7 @@ def leave_queue_menu():
         print("Student name cannot be empty.")
         return
 
-    success, message = leave_queue(student)
+    _, message = leave_queue(student)
     print(message)
 
 

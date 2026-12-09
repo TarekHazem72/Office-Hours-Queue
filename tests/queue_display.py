@@ -214,7 +214,7 @@ def get_estimated_wait(student_name):
     average_minutes = get_average_service_minutes()
     students_ahead = request["students_ahead"] or 0
     slots = students_ahead + 1
-    estimated_minutes = int(round(slots * average_minutes))
+    estimated_minutes = round(slots * average_minutes)
 
     return {
         "position": request["position"],

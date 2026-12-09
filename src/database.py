@@ -28,7 +28,7 @@ def get_connection():
 
 def has_column(conn, table, column):
     """Return True when the table already has the given column."""
-    rows = conn.execute("PRAGMA table_info({0})".format(table)).fetchall()
+    rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
     return any(row["name"] == column for row in rows)
 
 
@@ -76,9 +76,7 @@ def initialize_database():
     for column, column_type in QUEUE_ENTRY_TIME_COLUMNS:
         if not has_column(conn, "queue_entries", column):
             cursor.execute(
-                "ALTER TABLE queue_entries ADD COLUMN {0} {1}".format(
-                    column, column_type
-                )
+                f"ALTER TABLE queue_entries ADD COLUMN {column} {column_type}"
             )
 
     # Prevent duplicate active entries for the same student
