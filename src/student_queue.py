@@ -39,12 +39,12 @@ def join_queue(student_name, topic):
     if len(topic) < MIN_TOPIC_LENGTH:
         return False, (
             "Please describe your topic in at least "
-            "{0} characters.".format(MIN_TOPIC_LENGTH)
+            f"{MIN_TOPIC_LENGTH} characters."
         )
 
     if len(topic) > MAX_TOPIC_LENGTH:
         return False, (
-            "Keep the topic under {0} characters.".format(MAX_TOPIC_LENGTH)
+            f"Keep the topic under {MAX_TOPIC_LENGTH} characters."
         )
 
     session = get_active_session()
@@ -68,8 +68,8 @@ def join_queue(student_name, topic):
         existing = cursor.fetchone()
         if existing is not None:
             return False, (
-                "{0} is already in the queue for this session. "
-                "The existing place is kept.".format(student_name)
+                f"{student_name} is already in the queue for this session. "
+                "The existing place is kept."
             )
 
         try:
@@ -83,9 +83,7 @@ def join_queue(student_name, topic):
         except sqlite3.IntegrityError:
             # The unique index is the final guard against a duplicate entry.
             return False, (
-                "{0} is already in the queue for this session.".format(
-                    student_name
-                )
+                f"{student_name} is already in the queue for this session."
             )
 
         conn.commit()
@@ -101,9 +99,7 @@ def join_queue(student_name, topic):
         position = cursor.fetchone()[0] + 1
 
         return True, (
-            "Added to the queue at position {0} (entry {1}).".format(
-                position, entry_id
-            )
+            f"Added to the queue at position {position} (entry {entry_id})."
         )
     finally:
         if conn is not None:
@@ -143,12 +139,12 @@ def leave_queue(student_name):
         )
         entry = cursor.fetchone()
         if entry is None:
-            return False, "{0} is not in the queue.".format(student_name)
+            return False, f"{student_name} is not in the queue."
 
         if entry["status"] == "Called":
             return False, (
-                "{0} has already been called, so the place cannot be left "
-                "from here. Please speak to the instructor.".format(student_name)
+                f"{student_name} has already been called, so the place cannot be left "
+                "from here. Please speak to the instructor."
             )
 
         cursor.execute(
@@ -160,10 +156,10 @@ def leave_queue(student_name):
             (entry["id"],),
         )
         if cursor.rowcount == 0:
-            return False, "{0} is not in the queue.".format(student_name)
+            return False, f"{student_name} is not in the queue."
 
         conn.commit()
-        return True, "{0} left the queue.".format(student_name)
+        return True, f"{student_name} left the queue."
     finally:
         if conn is not None:
             conn.close()

@@ -8,18 +8,19 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 sys.path.append(str(TESTS))
 
+from queue_display import (
+    DEFAULT_SERVICE_MINUTES,
+    get_average_service_minutes,
+    get_estimated_wait,
+    get_position,
+    get_queue,
+    get_request_status,
+)
+
 import database
 from database import get_connection
-from session_management import open_session, get_session_status
+from session_management import get_session_status, open_session
 from student_queue import join_queue
-from queue_display import (
-    get_queue,
-    get_position,
-    get_estimated_wait,
-    get_request_status,
-    get_average_service_minutes,
-    DEFAULT_SERVICE_MINUTES,
-)
 
 
 class QueueDisplayTests(unittest.TestCase):

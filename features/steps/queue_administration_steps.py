@@ -1,7 +1,7 @@
 from behave import given, then, when
+from queue_display import get_queue, get_request_status
 
 from instructor_controls import call_next
-from queue_display import get_queue, get_request_status
 from session_management import open_session
 from student_queue import join_queue
 

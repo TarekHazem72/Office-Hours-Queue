@@ -11,11 +11,11 @@ sys.path.append(str(TESTS))
 import database
 from database import get_connection
 from session_management import (
-    open_session,
     close_session,
-    get_session_status,
-    get_previous_sessions,
     get_open_sessions,
+    get_previous_sessions,
+    get_session_status,
+    open_session,
 )
 
 

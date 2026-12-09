@@ -39,9 +39,8 @@ def call_next():
         already_called = cursor.fetchone()
         if already_called is not None:
             return False, (
-                "{0} is already being served. Mark them as done first.".format(
-                    already_called["student_name"]
-                )
+                f"{already_called['student_name']} is already being served. "
+                "Mark them as done first."
             )
 
         cursor.execute(
@@ -75,11 +74,9 @@ def call_next():
         conn.commit()
 
         return True, (
-            "Now serving {0} (entry {1}). Topic: {2}".format(
-                next_student["student_name"],
-                next_student["id"],
-                next_student["topic"],
-            )
+            f"Now serving {next_student['student_name']} "
+            f"(entry {next_student['id']}). "
+            f"Topic: {next_student['topic']}"
         )
     finally:
         if conn is not None:
@@ -113,16 +110,14 @@ def mark_done(entry_id):
         entry = cursor.fetchone()
         if entry is None:
             return False, (
-                "There is no queue entry {0} in the current session.".format(
-                    entry_id
-                )
+                f"There is no queue entry {entry_id} in the current session."
             )
 
         if entry["status"] == "Done":
-            return False, "{0} is already marked as done.".format(entry["student_name"])
+            return False, f"{entry['student_name']} is already marked as done."
 
         if entry["status"] == "Left":
-            return False, "{0} has left the queue.".format(entry["student_name"])
+            return False, f"{entry['student_name']} has left the queue."
 
         if "done_at" in columns and "called_at" in columns:
             cursor.execute(
@@ -152,9 +147,7 @@ def mark_done(entry_id):
         conn.commit()
 
         return True, (
-            "{0} marked as done. The queue has advanced.".format(
-                entry["student_name"]
-            )
+            f"{entry['student_name']} marked as done. The queue has advanced."
         )
     finally:
         if conn is not None:

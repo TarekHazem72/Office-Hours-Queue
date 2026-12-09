@@ -1,0 +1,11 @@
+target-version = "py311"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "UP", "RUF"]
+
+[lint.per-file-ignores]
+# The test files and the behave environment put src (and the tests folder) on
+# sys.path before importing the application modules, so their imports cannot
+# sit at the very top of the file.
+"tests/*.py" = ["E402"]
+"features/environment.py" = ["E402"]
