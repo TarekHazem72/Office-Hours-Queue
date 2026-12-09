@@ -74,7 +74,3 @@ The pipeline runs on Python 3.11.
     src/main.py                 the command line menu
     tests/                      unit tests
 
-## Team
-
-Tarek, Ahmed Adel, Mostafa Mokhtar, listed in `TEAM.md`. The repository does not
-record individual roles yet.
