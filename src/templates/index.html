@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Hours Queue</title>
+  <style>
+    :root {
+      --ink: #1c2333;
+      --muted: #64708a;
+      --line: #e2e6ee;
+      --card: #ffffff;
+      --bg: #f4f6fa;
+      --accent: #3f4fd1;
+      --accent-dark: #2f3cad;
+      --amber-bg: #fff4dc; --amber-ink: #8a5a00;
+      --blue-bg: #e6efff;  --blue-ink: #1d4ed8;
+      --green-bg: #e4f7ec; --green-ink: #157347;
+      --grey-bg: #eef0f5;  --grey-ink: #55617a;
+      --red-bg: #fdeaea;   --red-ink: #b02a2a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 0 48px;
+      background: var(--bg); color: var(--ink);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    header.top {
+      background: linear-gradient(120deg, #2f3cad, #4b5ce0);
+      color: #fff; padding: 26px 32px 24px;
+    }
+    header.top h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.2px; }
+    header.top p { margin: 0; color: #d9ddff; font-size: 14px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 0; }
+    .flashes { max-width: 1180px; margin: 18px auto 0; padding: 0 20px; }
+    .flash {
+      border-radius: 10px; padding: 11px 15px; font-size: 14px;
+      margin-bottom: 8px; border: 1px solid transparent;
+    }
+    .flash.ok { background: var(--green-bg); color: var(--green-ink); border-color: #bfe6cf; }
+    .flash.error { background: var(--red-bg); color: var(--red-ink); border-color: #f3c9c9; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px 20px 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(20, 30, 60, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px; font-size: 13px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); font-weight: 600;
+    }
+    .facts { display: flex; flex-wrap: wrap; gap: 24px; margin: 0 0 14px; }
+    .facts dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .facts dd { margin: 2px 0 0; font-weight: 600; }
+    .counts { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
+    .counts li {
+      background: #f6f8fc; border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 14px; font-size: 12px; color: var(--muted); text-align: center; min-width: 84px;
+    }
+    .counts li span { display: block; font-size: 20px; font-weight: 700; color: var(--ink); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); border-bottom: 1px solid var(--line); padding: 0 8px 8px; font-weight: 600;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid #f0f2f7; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    td.pos { font-weight: 700; width: 34px; color: var(--muted); }
+    td.topic { color: var(--muted); }
+    td.time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.actions { text-align: right; white-space: nowrap; }
+    .pill {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .pill.waiting { background: var(--amber-bg); color: var(--amber-ink); }
+    .pill.called  { background: var(--blue-bg);  color: var(--blue-ink); }
+    .pill.done    { background: var(--green-bg); color: var(--green-ink); }
+    .pill.left    { background: var(--grey-bg);  color: var(--grey-ink); }
+    .pill.open    { background: var(--green-bg); color: var(--green-ink); }
+    .pill.closed  { background: var(--grey-bg);  color: var(--grey-ink); }
+    form { margin: 0; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+    input[type=text] {
+      width: 100%; padding: 9px 11px; border: 1px solid #cfd6e4; border-radius: 9px;
+      font: inherit; background: #fff; color: var(--ink); margin-bottom: 10px;
+    }
+    input[type=text]:focus { outline: 2px solid #c7cdf7; border-color: var(--accent); }
+    button {
+      font: inherit; font-weight: 600; border: none; border-radius: 9px;
+      padding: 9px 16px; background: var(--accent); color: #fff; cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.ghost {
+      background: #fff; color: var(--accent); border: 1px solid #c3c9ea;
+    }
+    button.ghost:hover { background: #f2f3fd; }
+    button.small { padding: 5px 11px; font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: flex-start; }
+    .row input[type=text] { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
+    .empty { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+    .status-card { background: #f8f9fd; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+    .status-card .name { margin: 0; font-weight: 700; font-size: 16px; }
+    .status-card .topic { margin: 2px 0 10px; color: var(--muted); font-size: 13px; }
+    .status-card .big { margin: 8px 0 2px; font-size: 22px; font-weight: 700; }
+    .status-card p { margin: 4px 0; font-size: 14px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 16px 0; }
+    footer { max-width: 1180px; margin: 8px auto 0; padding: 0 20px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <h1>Office Hours Queue</h1>
+  <p>Students join an open session with a topic. The instructor works through the queue in order.</p>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="grid">
+  <div class="col">
+
+    <section class="card">
+      <h2>Current session</h2>
+      {% if current %}
+        <dl class="facts">
+          <div><dt>Instructor</dt><dd>{{ current.instructor_name }}</dd></div>
+          <div><dt>Opened at</dt><dd>{{ current.created_at }}</dd></div>
+          <div><dt>Status</dt><dd><span class="pill open">{{ current.status }}</span></dd></div>
+        </dl>
+        <ul class="counts">
+          <li><span>{{ current.waiting }}</span>waiting</li>
+          <li><span>{{ current.called }}</span>being served</li>
+          <li><span>{{ current.done }}</span>served</li>
+          <li><span>{{ current.left }}</span>left queue</li>
+        </ul>
+        <form method="post" action="{{ url_for('session_close') }}">
+          <button class="ghost" type="submit">Close session</button>
+        </form>
+      {% else %}
+        <p class="empty">No office-hours session is open.</p>
+        <form method="post" action="{{ url_for('session_open') }}">
+          <label for="instructor_name">Instructor name</label>
+          <input id="instructor_name" type="text" name="instructor_name" placeholder="Dr. Salma" required>
+          <button type="submit">Open session</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Waiting list</h2>
+      {% if queue %}
+        <table>
+          <thead>
+            <tr><th>#</th><th>Student</th><th>Topic</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+          {% for entry in queue %}
+            <tr>
+              <td class="pos">{{ entry.position if entry.position is not none else "&ndash;"|safe }}</td>
+              <td>{{ entry.student_name }}</td>
+              <td class="topic">{{ entry.topic }}</td>
+              <td><span class="pill {{ entry.status|lower }}">{{ entry.status }}</span></td>
+              <td class="actions">
+                <form method="post" action="{{ url_for('queue_done') }}">
+                  <input type="hidden" name="entry_id" value="{{ entry.entry_id }}">
+                  <button class="ghost small" type="submit">Mark done</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">The queue is empty.</p>
+      {% endif %}
+      {% if current %}
+        <hr class="divider">
+        <form method="post" action="{{ url_for('queue_call_next') }}">
+          <button type="submit">Call next student</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Students served this session</h2>
+      {% if served %}
+        <table>
+          <thead>
+            <tr><th>#</th><th>Student</th><th>Topic</th><th>Called</th><th>Done</th></tr>
+          </thead>
+          <tbody>
+          {% for student in served %}
+            <tr>
+              <td class="pos">{{ loop.index }}</td>
+              <td>{{ student.student_name }}</td>
+              <td class="topic">{{ student.topic }}</td>
+              <td class="time">{{ student.called_at or "-" }}</td>
+              <td class="time">{{ student.done_at or "-" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">Total served: {{ served|length }}</p>
+      {% elif current %}
+        <p class="empty">No students have been served in this session yet.</p>
+      {% else %}
+        <p class="empty">Open a session to start serving students.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Previous sessions</h2>
+      {% if previous %}
+        <table>
+          <thead>
+            <tr><th>Session</th><th>Instructor</th><th>Opened</th><th>Closed</th><th>Joined</th><th>Served</th></tr>
+          </thead>
+          <tbody>
+          {% for past in previous %}
+            <tr>
+              <td class="pos">{{ past.id }}</td>
+              <td>{{ past.instructor_name }}</td>
+              <td class="time">{{ past.created_at }}</td>
+              <td class="time">{{ past.closed_at or "-" }}</td>
+              <td>{{ past.total_joined }}</td>
+              <td>{{ past.total_served }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">There are no previous office-hours sessions.</p>
+      {% endif %}
+    </section>
+
+  </div>
+
+  <div class="col">
+
+    <section class="card" id="my-status">
+      <h2>Your place in the queue</h2>
+      <form method="get" action="{{ url_for('index') }}#my-status">
+        <div class="row">
+          <input type="text" name="student" value="{{ student_name }}" placeholder="Your name" required>
+          <button class="ghost" type="submit">Check status</button>
+        </div>
+      </form>
+
+      {% if student_status %}
+        <div class="status-card">
+          <p class="name">{{ student_status.student_name }}</p>
+          <p class="topic">{{ student_status.topic }}</p>
+          <span class="pill {{ student_status.status|lower }}">{{ student_status.status_label }}</span>
+          {% if student_status.position %}
+            <p class="big">Position {{ student_status.position }}</p>
+            <p>{{ student_status.students_ahead }} student(s) ahead of you.</p>
+            {% if estimated_wait %}
+              <p>Estimated wait: about {{ estimated_wait.estimated_minutes }} minutes
+                (average service time {{ estimated_wait.average_minutes }} minutes).</p>
+            {% endif %}
+          {% elif student_status.status_label == "Called" %}
+            <p class="big">It is your turn.</p>
+          {% endif %}
+          <p class="hint">Entry {{ student_status.entry_id }} &middot; joined {{ student_status.joined_at }}</p>
+        </div>
+      {% elif student_name and current %}
+        <p class="empty">{{ student_name }} is not in the queue for the current session.</p>
+      {% elif not current %}
+        <p class="empty">No session is open right now.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Open sessions</h2>
+      {% if open_sessions %}
+        <table>
+          <thead><tr><th>Instructor</th><th>Opened</th><th>In queue</th></tr></thead>
+          <tbody>
+          {% for open_session_row in open_sessions %}
+            <tr>
+              <td>{{ open_session_row.instructor_name }}</td>
+              <td class="time">{{ open_session_row.created_at }}</td>
+              <td>{{ open_session_row.in_queue }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">No office-hours session is open right now.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Join the queue</h2>
+      <form method="post" action="{{ url_for('queue_join') }}">
+        <label for="student_name">Your name</label>
+        <input id="student_name" type="text" name="student_name" placeholder="Mona" required>
+        <label for="topic">What do you need help with?</label>
+        <input id="topic" type="text" name="topic" placeholder="Recursion in the binary tree lab" required>
+        <button type="submit">Join queue</button>
+      </form>
+      <p class="hint">Topics need at least 3 characters. One place per student per session.</p>
+    </section>
+
+    <section class="card">
+      <h2>Leave the queue</h2>
+      <form method="post" action="{{ url_for('queue_leave') }}">
+        <label for="leave_name">Your name</label>
+        <input id="leave_name" type="text" name="student_name" placeholder="Mona" required>
+        <button class="ghost" type="submit">Leave queue</button>
+      </form>
+      <p class="hint">You can leave until the instructor calls you.</p>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p class="empty">
+        Average service time in this session: {{ average_minutes }} minutes{% if current and current.done == 0 %} (the default until the first student is marked done){% endif %}.
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<footer>Office Hours Queue &middot; web interface over the same queue rules as the console menu.</footer>
+</body>
+</html>

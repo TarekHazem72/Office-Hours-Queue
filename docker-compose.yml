@@ -1,0 +1,15 @@
+services:
+  office-hours-queue:
+    build: .
+    image: office-hours-queue:1.0
+    container_name: office-hours-queue
+    ports:
+      - "8000:8000"
+    environment:
+      OHQ_DATABASE_PATH: /app/data/office_hours.db
+    volumes:
+      - ohq-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ohq-data:

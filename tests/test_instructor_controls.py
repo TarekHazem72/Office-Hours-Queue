@@ -8,10 +8,9 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 sys.path.append(str(TESTS))
 
-from queue_display import get_queue
-
 import database
 from instructor_controls import call_next, get_served_students, mark_done
+from queue_display import get_queue
 from session_management import close_session, open_session
 from student_queue import join_queue
 

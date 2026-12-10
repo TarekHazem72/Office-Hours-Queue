@@ -8,6 +8,8 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 sys.path.append(str(TESTS))
 
+import database
+from database import get_connection
 from queue_display import (
     DEFAULT_SERVICE_MINUTES,
     get_average_service_minutes,
@@ -16,9 +18,6 @@ from queue_display import (
     get_queue,
     get_request_status,
 )
-
-import database
-from database import get_connection
 from session_management import get_session_status, open_session
 from student_queue import join_queue
 

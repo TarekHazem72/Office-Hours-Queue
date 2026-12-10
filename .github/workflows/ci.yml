@@ -22,11 +22,11 @@ jobs:
 
       - name: Install dependencies (if any)
         run: |
-          if [ -f requirements.txt ]; then
+          if [ -f requirements-dev.txt ]; then
             python -m pip install --upgrade pip
-            pip install -r requirements.txt
+            pip install -r requirements-dev.txt
           else
-            echo "No requirements.txt, using the standard library only."
+            echo "No requirements-dev.txt, using the standard library only."
           fi
 
       - name: Lint
@@ -38,13 +38,13 @@ jobs:
       - name: Run tests
         run: |
           if [ -d tests ]; then
-            python -m coverage run --include="*/src/*.py,*/tests/queue_display.py" -m unittest discover -s tests -v
+            python -m coverage run --include="*/src/*.py" -m unittest discover -s tests -v
           else
             echo "No tests directory yet, skipping."
           fi
 
       - name: Run behaviour scenarios
-        run: python -m coverage run -a --include="*/src/*.py,*/tests/queue_display.py" -m behave features
+        run: python -m coverage run -a --include="*/src/*.py" -m behave features
 
       - name: Check coverage
         run: python -m coverage report -m --fail-under=80
