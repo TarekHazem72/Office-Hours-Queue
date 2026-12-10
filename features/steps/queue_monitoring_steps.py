@@ -1,6 +1,6 @@
 from behave import given, then, when
-from queue_display import get_average_service_minutes, get_estimated_wait
 
+from queue_display import get_average_service_minutes, get_estimated_wait
 from session_management import open_session
 from student_queue import join_queue
 

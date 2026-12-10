@@ -1,12 +1,11 @@
 
+from database import initialize_database
+from instructor_controls import call_next, get_served_students, mark_done
 from queue_display import (
     get_estimated_wait,
     get_queue,
     get_request_status,
 )
-
-from database import initialize_database
-from instructor_controls import call_next, get_served_students, mark_done
 
 # Import functions written by the other team members.
 from session_management import (
